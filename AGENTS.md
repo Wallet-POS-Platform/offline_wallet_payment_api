@@ -4,9 +4,13 @@ Instructions for AI coding agents in this repository. Read this file first.
 
 ## Project
 
-Wallet and POS Platform is the backend of a closed-loop payment network. Clients hold wallets in a mobile app. They pay merchants with a signed QR code. Merchant terminals scan the code and call the backend. The backend moves money between wallets on an internal double-entry ledger. An external provider is involved only for top-up, withdrawal, and merchant settlement.
+Wallet and POS Platform is the backend of a closed-loop payment network. Clients hold wallets in a mobile app. They pay merchants with a signed one time QR code generated offline. 
+Merchant terminals scan the code and call the backend. The backend moves money between wallets on an internal double-entry ledger. An external provider is involved only for top-up, withdrawal, and merchant settlement.
 
 The platform is general purpose. It is not tied to one organization, city, or country.
+
+Future plan is extend this into inventory pos system for businesses, payment system and credit score system working as one unified system. 
+When do NFC payment order details will be share to client app and do expenses analytics. That is the future direction. But right now only thing is build the payment platform.
 
 ## Working method: spec-driven development
 
