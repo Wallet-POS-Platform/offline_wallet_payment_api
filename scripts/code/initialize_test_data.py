@@ -21,15 +21,6 @@ CREATE_CLIENT_2_SUB_WALLET = os.getenv(
     "CREATE_CLIENT_2_SUB_WALLET", "false"
 ).strip().lower() in {"1", "true", "yes", "y"}
 
-
-# ---------------------------------------------------------------------------
-# Test data
-#
-# All fields exposed by the Swagger request schemas are populated, including
-# optional fields. These are fictional development identities and addresses.
-# Add more objects to these lists to expand the dataset.
-# ---------------------------------------------------------------------------
-
 CLIENTS = [
     {
         "label": "Client 1",
