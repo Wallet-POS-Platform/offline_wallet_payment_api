@@ -2,8 +2,6 @@ import os
 from pathlib import Path
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8080").rstrip("/")
-API_USERNAME = os.getenv("API_USERNAME", "user")
-API_PASSWORD = os.getenv("API_PASSWORD", "apple")
 API_TIMEOUT = 20
 DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
 TERMINAL_BASE_URL = os.getenv("TERMINAL_BASE_URL", "https://localhost:8080")

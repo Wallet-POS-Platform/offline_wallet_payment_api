@@ -2,7 +2,7 @@
 
 Build and maintain a small, modular Python project for exercising the Wallet Platform backend during development. These scripts are test tooling, not production mobile or POS applications.
 
-For detailed behavior, API paths, payloads, configuration, security boundaries, and current implementation details, read [AGENTS.md](./AGENTS.md) before changing the project.
+For detailed behavior, API paths, payloads, configuration, security boundaries, and current implementation details, read [AGENTS.md](./scripts/AGENTS.md) before changing the project.
 
 ## Implementation rules
 

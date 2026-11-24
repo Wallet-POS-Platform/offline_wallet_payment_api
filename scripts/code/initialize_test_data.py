@@ -1,4 +1,5 @@
 import random
+from common.api import WalletApi
 
 from resources.client import ClientCreator
 from resources.wallet import WalletCreator
@@ -22,10 +23,12 @@ MERCHANT_PROFILES = [
 
 
 def main():
-    client_creator = ClientCreator()
-    wallet_creator = WalletCreator()
-    merchant_creator = MerchantCreator()
-    terminal_creator = TerminalCreator()
+    api = WalletApi()
+
+    client_creator = ClientCreator(api)
+    wallet_creator = WalletCreator(api)
+    merchant_creator = MerchantCreator(api)
+    terminal_creator = TerminalCreator(api)
 
     clients = []
     merchants = []
@@ -41,10 +44,13 @@ def main():
             "currency": "EUR",
         })
         clients.append(client)
-        for index in range(random.randint(0, 2)):
+        for index in range(random.randint(0, 3)):
             wallet_creator.create_sub_wallet(
                 client["id"],
-                random.choice(["Travel Wallet", "Savings Wallet", "Daily Wallet"]) + f" {index + 1}",
+                client_username=client["username"],
+                client_password=client["password"],
+                name=random.choice(["Travel", "Savings", "Grocery", "Medicine", "Canteen"]),
+                currency=client["currency"]
             )
         print(f"Created client: {client['id']}")
 
@@ -63,8 +69,10 @@ def main():
         for index in range(random.randint(1, 3)):
             terminal = terminal_creator.create(
                 merchant["id"],
-                f"POS Terminal {index + 1}",
-                f"{prefix.upper()}-POS-{index + 1:04d}",
+                merchant_username=merchant["username"],
+                merchant_password=merchant["password"],
+                name=f"POS Terminal {index + 1}",
+                certificate_serial_number=f"{prefix.upper()}-POS-{index + 1:04d}",
             )
             print(f"Created terminal: {terminal.get('id')}")
 

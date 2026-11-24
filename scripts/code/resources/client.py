@@ -11,8 +11,8 @@ from config import DATA_DIR
 
 
 class ClientCreator:
-    def __init__(self, api: WalletApi | None = None):
-        self.api = api or WalletApi()
+    def __init__(self, api: WalletApi):
+        self.api = api
         self.keys = ClientKeyStore()
         self.profiles = ProfileStore()
 
