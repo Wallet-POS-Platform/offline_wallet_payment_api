@@ -1,20 +1,36 @@
 package com.pixnetics.wallet_backend.payment.terminal;
 
+import com.pixnetics.wallet_backend.payment.terminal.dto.PaymentRequest;
+import com.pixnetics.wallet_backend.payment.terminal.dto.PaymentResponse;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @Slf4j
+@Tag(name = "Terminal Operations")
 @RestController
-@RequestMapping("/api/v1/terminal")
+@RequestMapping("/api/v1/terminals")
 @RequiredArgsConstructor
 public class TerminalController {
-    private final TerminalService terminalService;
 
-    @PostMapping("/pay")
-    public String pay() {
-        return "Pay done!";
+    private final PaymentService paymentService;
+
+    //This is temporary. Security will be handled accordingly
+    @PostMapping("/{id}/pay")
+    public ResponseEntity<PaymentResponse> pay(
+            @Parameter(description = "Unique identifier of the terminal")
+            @PathVariable UUID id,
+
+            @Valid @RequestBody PaymentRequest request) {
+
+        PaymentResponse response = paymentService.processPayment(id, request);
+
+        return ResponseEntity.ok(response);
     }
 }
