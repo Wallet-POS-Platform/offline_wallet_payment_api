@@ -8,15 +8,15 @@ from resources.terminal import TerminalCreator
 
 
 CLIENT_PROFILES = [
-    ("amelia", "Amelia", "Schneider", "Leopoldstraße 58, 80802 München", "+4915112345601"),
-    ("leon", "Leon", "Fischer", "Fraunhoferstraße 17, 80469 München", "+4915112345602"),
-    ("sophia", "Sophia", "Weber", "Türkenstraße 12, 80799 München", "+4915112345603"),
-    ("noah", "Noah", "Müller", "Haidhausen, München", "+4915112345604"),
-    ("emma", "Emma", "Wagner", "Schwabing, München", "+4915112345605"),
+    # ("amelia", "Amelia", "Schneider", "Leopoldstraße 58, 80802 München", "+4915112345601"),
+    # ("leon", "Leon", "Fischer", "Fraunhoferstraße 17, 80469 München", "+4915112345602"),
+    # ("sophia", "Sophia", "Weber", "Türkenstraße 12, 80799 München", "+4915112345603"),
+    # ("noah", "Noah", "Müller", "Haidhausen, München", "+4915112345604"),
+    # ("emma", "Emma", "Wagner", "Schwabing, München", "+4915112345605"),
 ]
 
 MERCHANT_PROFILES = [
-    ("isar_market", "Isar Corner Market GmbH", "Retail", "Sendlinger Straße 24, 80331 München", "DE89370400440532013000"),
+    ("kandy_market", "Kandy Corner Market GmbH", "Retail", "Sendlinger Straße 24, 80331 München", "DE89370400440532013000"),
     ("campus_cafe", "Campus Café GmbH", "Food & Beverage", "Geschwister-Scholl-Platz 1, München", "DE89370400440532013000"),
     ("city_books", "City Books GmbH", "Books", "Sonnenstraße 15, München", "DE89370400440532013000"),
 ]
@@ -44,12 +44,12 @@ def main():
             "currency": "EUR",
         })
         clients.append(client)
-        for index in range(random.randint(0, 3)):
+        for index in range(random.randint(0, 5)):
             wallet_creator.create_sub_wallet(
                 client["id"],
                 client_username=client["username"],
                 client_password=client["password"],
-                name=random.choice(["Travel", "Savings", "Grocery", "Medicine", "Canteen"]),
+                name=random.choice(["Travel", "Savings", "Grocery", "Medicine", "Canteen", "Sports"]),
                 currency=client["currency"]
             )
         print(f"Created client: {client['id']}")

@@ -11,12 +11,12 @@ from payment.generate_payment_qr import PaymentQrGenerator
 from payment.send_pay_request import PaymentRequestSender
 
 def main():
-    client_username = "amelia_14816b"
-    wallet_id = "30be036e-5b13-45d2-8b48-8f58b0c204dd"
+    client_username = "amelia_fd5d32"
+    wallet_id = "27a5e467-b1a2-4bda-8fa9-4c321d303741"
 
-    merchant_username = "isar_market_17a195"
-    merchant_password = "5x0*EcA$HLu!G*P4"
-    terminal_id = "b58c4c0b-de1a-41c3-a95d-0e4c6e954ccc"
+    merchant_username = "kandy_market_bcc16a"
+    merchant_password = "E@1!SYbiP#gAwggf"
+    terminal_id = "3d4ceb2f-5c45-4560-8731-7269fe7ae175"
 
     max_amount = "20.00"
     order_amount = "12.50"

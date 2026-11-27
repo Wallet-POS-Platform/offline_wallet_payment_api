@@ -3,6 +3,7 @@ import json
 import secrets
 from datetime import datetime, timezone
 from pathlib import Path
+import jcs
 
 import qrcode
 from cryptography.hazmat.primitives import hashes, serialization
@@ -22,7 +23,7 @@ class PaymentQrGenerator:
 
     def generate(self, wallet_id: str, max_amount: str) -> str:
         private_path = self.client_directory / "private.pem"
-        student_private_key = serialization.load_pem_private_key(
+        client_private_key = serialization.load_pem_private_key(
             private_path.read_bytes(), password=None
         )
         backend_public_key = serialization.load_pem_public_key(
@@ -35,10 +36,12 @@ class PaymentQrGenerator:
             "maxAmount": max_amount,
             "randToken": secrets.token_urlsafe(32),
         }
-        payload_bytes = json.dumps(
-            payload, sort_keys=True, separators=(",", ":")
-        ).encode()
-        signature = student_private_key.sign(
+
+        # Return the RFC 8785 canonical JSON of obj as UTF-8 bytes
+        payload_bytes = jcs.canonicalize(payload)
+        print(payload_bytes)
+        
+        signature = client_private_key.sign(
             payload_bytes,
             padding.PSS(
                 mgf=padding.MGF1(hashes.SHA256()),
@@ -47,16 +50,14 @@ class PaymentQrGenerator:
             hashes.SHA256(),
         )
 
-        plaintext = json.dumps(
-            {"payload": payload, "signature": self.b64(signature)},
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode()
+        payload_with_signature = jcs.canonicalize({
+            "payload": payload_bytes.decode("utf-8"),
+            "signature": self.b64(signature),
+        })
 
         aes_key = AESGCM.generate_key(bit_length=256)
-
         nonce = secrets.token_bytes(12)
-        ciphertext = AESGCM(aes_key).encrypt(nonce, plaintext, None)
+        ciphertext = AESGCM(aes_key).encrypt(nonce, payload_with_signature, None)
 
         encrypted_key = backend_public_key.encrypt(
             aes_key,
@@ -71,17 +72,15 @@ class PaymentQrGenerator:
         print(self.b64(aes_key))
         print(self.b64(encrypted_key))
 
-        envelope = {
+        envelope = jcs.canonicalize({
             "kid": self.key_id,
             "alg": "RSA-OAEP-256+A256GCM",
             "encryptedKey": self.b64(encrypted_key),
             "nonce": self.b64(nonce),
             "ciphertext": self.b64(ciphertext),
-        }
+        })
 
-        blob = self.b64(json.dumps(
-            envelope, sort_keys=True, separators=(",", ":")
-        ).encode())
+        blob = self.b64(envelope)
 
         (self.client_directory / "qr_blob.txt").write_text(blob, encoding="utf-8")
         qrcode.make(blob).save(self.client_directory / "payment_qr.png")
