@@ -21,6 +21,9 @@ public class Wallet {
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "user_id", nullable = false, insertable=false, updatable=false)
+    private UUID userId; //Read-Only
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

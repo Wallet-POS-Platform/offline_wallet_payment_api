@@ -2,11 +2,12 @@ CREATE TABLE "users" (
     id            uuid        PRIMARY KEY,
     created_at    timestamptz NOT NULL DEFAULT now(),
     role          text        NOT NULL,
-    username      text        NOT NULL UNIQUE,
+    username      text        NOT NULL,
     password_hash text        NOT NULL,
     is_active     boolean     NOT NULL DEFAULT TRUE,
 
-    CONSTRAINT chk_user_type CHECK (role IN ('CLIENT', 'MERCHANT', 'OPERATOR', 'ADMIN', 'SYSTEM'))
+    CONSTRAINT uq_username UNIQUE (username),
+    CONSTRAINT chk_role CHECK (role IN ('CLIENT', 'MERCHANT', 'OPERATOR', 'ADMIN', 'SYSTEM'))
 );
 
 CREATE TABLE "clients" (
@@ -16,8 +17,10 @@ CREATE TABLE "clients" (
     address              text,
     phone_number         text,
     country              text NOT NULL,
-    public_key           bytea NOT NULL UNIQUE,
-    is_public_key_active boolean NOT NULL DEFAULT TRUE
+    public_key           bytea NOT NULL,
+    is_public_key_active boolean NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT uq_public_key UNIQUE (public_key)
 );
 
 CREATE TABLE "merchants" (
@@ -26,8 +29,12 @@ CREATE TABLE "merchants" (
     category    text,
     address     text,
     country     text NOT NULL,
+    wallet_id   uuid NOT NULL REFERENCES wallets (id),
     payout_iban text,
-    settle_type text NOT NULL
+    settle_type text NOT NULL,
+
+    CONSTRAINT uq_merchant_id_wallet UNIQUE (id, wallet_id),
+    CONSTRAINT fk_merchant_wallet_owner FOREIGN KEY (wallet_id, id) REFERENCES wallets (id, user_id)
 );
 
 CREATE TABLE "terminals" (
@@ -35,10 +42,14 @@ CREATE TABLE "terminals" (
     created_at     timestamptz NOT NULL DEFAULT now(),
     updated_at     timestamptz NOT NULL DEFAULT now(),
     merchant_id    uuid        NOT NULL REFERENCES merchants (id),
+    wallet_id      uuid        NOT NULL REFERENCES wallets (id),
     name           text        NOT NULL,
-    cert_id        text        NOT NULL UNIQUE,
+    cert_id        text        NOT NULL,
     is_cert_active boolean NOT NULL DEFAULT TRUE,
-    is_active      boolean     NOT NULL DEFAULT TRUE
+    is_active      boolean     NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT uq_cert_id UNIQUE (cert_id),
+    CONSTRAINT fk_terminal_merchant_wallet FOREIGN KEY (merchant_id, wallet_id) REFERENCES merchants (id, wallet_id)
 );
 
 CREATE TABLE "wallets" (
@@ -51,6 +62,7 @@ CREATE TABLE "wallets" (
     balance     numeric(10,2) NOT NULL DEFAULT 0,
     is_active   boolean       NOT NULL DEFAULT TRUE,
 
+    CONSTRAINT uq_wallet_id_user UNIQUE (id, user_id),
     CONSTRAINT chk_wallet_type CHECK (type IN ('MAIN', 'SUB', 'CLEARING'))
 );
 

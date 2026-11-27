@@ -1,6 +1,7 @@
 package com.pixnetics.wallet_backend.payment.terminal;
 
 import com.pixnetics.wallet_backend.payment.merchant.Merchant;
+import com.pixnetics.wallet_backend.payment.wallet.Wallet;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +29,10 @@ public class Terminal {
     @JoinColumn(name = "merchant_id", nullable = false)
     private Merchant merchant;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "wallet_id", nullable = false)
+    private Wallet wallet;
+    
     @Column(name = "name", nullable = false)
     private String name;
 
