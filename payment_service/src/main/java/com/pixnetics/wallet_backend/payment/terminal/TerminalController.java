@@ -1,7 +1,7 @@
 package com.pixnetics.wallet_backend.payment.terminal;
 
 import com.pixnetics.wallet_backend.payment.terminal.dto.PaymentRequest;
-import com.pixnetics.wallet_backend.payment.terminal.dto.PaymentResponse;
+import com.pixnetics.wallet_backend.payment.transaction.dto.TransactionResponse;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,13 +23,13 @@ public class TerminalController {
 
     //This is temporary. Security will be handled accordingly
     @PostMapping("/{id}/pay")
-    public ResponseEntity<PaymentResponse> pay(
+    public ResponseEntity<TransactionResponse> pay(
             @Parameter(description = "Unique identifier of the terminal")
             @PathVariable UUID id,
 
             @Valid @RequestBody PaymentRequest request) {
 
-        PaymentResponse response = paymentService.processPayment(id, request);
+        TransactionResponse response = paymentService.processPayment(id, request);
 
         return ResponseEntity.ok(response);
     }

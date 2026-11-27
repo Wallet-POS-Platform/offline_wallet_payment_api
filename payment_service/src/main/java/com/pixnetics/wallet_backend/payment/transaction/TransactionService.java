@@ -4,6 +4,7 @@ import com.pixnetics.wallet_backend.common.enums.TransactionStatus;
 import com.pixnetics.wallet_backend.common.enums.TransactionType;
 import com.pixnetics.wallet_backend.payment.ledger.Ledger;
 import com.pixnetics.wallet_backend.payment.ledger.LedgerRepository;
+import com.pixnetics.wallet_backend.payment.transaction.dto.TransactionResponse;
 import com.pixnetics.wallet_backend.payment.transaction.exception.InsufficientFundsException;
 import com.pixnetics.wallet_backend.payment.wallet.Wallet;
 import jakarta.persistence.EntityManager;
@@ -43,6 +44,11 @@ public class TransactionService {
         return doTransaction(debitWallet, creditWallet, amount, BigDecimal.ZERO, TransactionType.WITHDRAW, TransactionStatus.SUCCESS);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public TransactionResponse performPurchase(Wallet debitWallet, Wallet creditWallet, BigDecimal amount, BigDecimal vatRate){
+        return doTransaction(debitWallet, creditWallet, amount, vatRate, TransactionType.PURCHASE, TransactionStatus.FAILED);
+    }
+
     private TransactionResponse doTransaction(Wallet debitWallet,
                                               Wallet creditWallet,
                                               BigDecimal amount,
@@ -70,11 +76,13 @@ public class TransactionService {
 
         transaction = transactionRepository.saveAndFlush(transaction);
 
-        // Create double-entry ledger records.
-        Ledger debitEntry = createLedgerEntry(transaction, debitWallet, amount.negate(), vatRate);
-        Ledger creditEntry = createLedgerEntry(transaction, creditWallet, amount, vatRate);
+        // Create double-entry ledger records only in success transactions. Which means money has been moved
+        if(status == TransactionStatus.SUCCESS){
+            Ledger debitEntry = createLedgerEntry(transaction, debitWallet, amount.negate(), vatRate);
+            Ledger creditEntry = createLedgerEntry(transaction, creditWallet, amount, vatRate);
 
-        ledgerRepository.saveAll(List.of(debitEntry, creditEntry));
+            ledgerRepository.saveAll(List.of(debitEntry, creditEntry));
+        }
 
         log.info("Transaction Id:{} Type: {} Status:{} Amount: {} {}",
                 transaction.getId(),
@@ -89,7 +97,8 @@ public class TransactionService {
                 transaction.getType(),
                 transaction.getStatus(),
                 transaction.getAmount(),
-                transaction.getCurrency()
+                transaction.getCurrency(),
+                "Successfully Completed"
         );
     }
 

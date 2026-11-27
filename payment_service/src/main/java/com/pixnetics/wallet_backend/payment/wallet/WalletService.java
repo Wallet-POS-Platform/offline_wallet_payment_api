@@ -4,7 +4,7 @@ import com.pixnetics.wallet_backend.common.enums.UserRole;
 import com.pixnetics.wallet_backend.common.enums.WalletType;
 import com.pixnetics.wallet_backend.payment.client.dto.TopUpRequest;
 import com.pixnetics.wallet_backend.payment.client.dto.WithdrawRequest;
-import com.pixnetics.wallet_backend.payment.transaction.TransactionResponse;
+import com.pixnetics.wallet_backend.payment.transaction.dto.TransactionResponse;
 import com.pixnetics.wallet_backend.payment.transaction.TransactionService;
 import com.pixnetics.wallet_backend.payment.transaction.exception.CurrencyMismatchException;
 import com.pixnetics.wallet_backend.payment.transaction.exception.TransactionException;
@@ -99,7 +99,7 @@ public class WalletService {
         return toResponse(wallet);
     }
 
-    private WalletResponse toResponse(Wallet wallet) {
+    public WalletResponse toResponse(Wallet wallet) {
         return new WalletResponse(
                 wallet.getId(),
                 wallet.getName(),

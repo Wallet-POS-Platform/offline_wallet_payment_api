@@ -54,6 +54,7 @@ public class TerminalService {
 
         Terminal terminal = new Terminal();
         terminal.setMerchant(merchant);
+        terminal.setWallet(merchant.getWallet());
         terminal.setName(request.name());
         terminal.setCertId(request.certificateSerialNumber());
 

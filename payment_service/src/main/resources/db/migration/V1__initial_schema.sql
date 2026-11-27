@@ -10,6 +10,20 @@ CREATE TABLE "users" (
     CONSTRAINT chk_role CHECK (role IN ('CLIENT', 'MERCHANT', 'OPERATOR', 'ADMIN', 'SYSTEM'))
 );
 
+CREATE TABLE "wallets" (
+    id          uuid          PRIMARY KEY,
+    created_at  timestamptz   NOT NULL DEFAULT now(),
+    user_id     uuid          REFERENCES users (id),
+    type        text          NOT NULL,
+    name        text          NOT NULL,
+    currency    text          NOT NULL DEFAULT 'EUR',
+    balance     numeric(10,2) NOT NULL DEFAULT 0,
+    is_active   boolean       NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT uq_wallet_id_user UNIQUE (id, user_id),
+    CONSTRAINT chk_wallet_type CHECK (type IN ('MAIN', 'SUB', 'CLEARING'))
+);
+
 CREATE TABLE "clients" (
     id                   uuid  PRIMARY KEY REFERENCES users (id),
     first_name           text NOT NULL,
@@ -52,19 +66,6 @@ CREATE TABLE "terminals" (
     CONSTRAINT fk_terminal_merchant_wallet FOREIGN KEY (merchant_id, wallet_id) REFERENCES merchants (id, wallet_id)
 );
 
-CREATE TABLE "wallets" (
-    id          uuid          PRIMARY KEY,
-    created_at  timestamptz   NOT NULL DEFAULT now(),
-    user_id     uuid          REFERENCES users (id),
-    type        text          NOT NULL,
-    name        text          NOT NULL,
-    currency    text          NOT NULL DEFAULT 'EUR',
-    balance     numeric(10,2) NOT NULL DEFAULT 0,
-    is_active   boolean       NOT NULL DEFAULT TRUE,
-
-    CONSTRAINT uq_wallet_id_user UNIQUE (id, user_id),
-    CONSTRAINT chk_wallet_type CHECK (type IN ('MAIN', 'SUB', 'CLEARING'))
-);
 
 CREATE TABLE "transactions" (
     id             uuid          PRIMARY KEY,
