@@ -48,7 +48,7 @@ public record ClientCreationRequest(
         )
         String countryCode,
 
-        @Schema(example = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCV9YPeqeKETHDebglg+Y4fj2RI")
+        @Schema(description = "The client application must generate the public-private key pair during signup. Only the public key is sent to the backend.")
         @NotBlank(message = "Public key is required")
         @Size(max = 4096, message = "Public key is too long")
         String publicKey,

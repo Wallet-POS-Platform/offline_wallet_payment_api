@@ -4,7 +4,7 @@ import com.pixnetics.wallet_backend.payment.client.dto.ClientCreationRequest;
 import com.pixnetics.wallet_backend.payment.client.dto.ClientResponse;
 import com.pixnetics.wallet_backend.payment.client.dto.TopUpRequest;
 import com.pixnetics.wallet_backend.payment.client.dto.WithdrawRequest;
-import com.pixnetics.wallet_backend.payment.transaction.TransactionResponse;
+import com.pixnetics.wallet_backend.payment.transaction.dto.TransactionResponse;
 import com.pixnetics.wallet_backend.payment.wallet.WalletService;
 import com.pixnetics.wallet_backend.payment.wallet.dto.WalletCreationRequest;
 import com.pixnetics.wallet_backend.payment.wallet.dto.WalletResponse;
