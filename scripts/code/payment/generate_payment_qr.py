@@ -46,6 +46,7 @@ class PaymentQrGenerator:
             ),
             hashes.SHA256(),
         )
+
         plaintext = json.dumps(
             {"payload": payload, "signature": self.b64(signature)},
             sort_keys=True,
@@ -53,8 +54,10 @@ class PaymentQrGenerator:
         ).encode()
 
         aes_key = AESGCM.generate_key(bit_length=256)
+
         nonce = secrets.token_bytes(12)
         ciphertext = AESGCM(aes_key).encrypt(nonce, plaintext, None)
+
         encrypted_key = backend_public_key.encrypt(
             aes_key,
             padding.OAEP(
@@ -63,6 +66,11 @@ class PaymentQrGenerator:
                 label=None,
             ),
         )
+
+        print(aes_key)
+        print(self.b64(aes_key))
+        print(self.b64(encrypted_key))
+
         envelope = {
             "kid": self.key_id,
             "alg": "RSA-OAEP-256+A256GCM",
@@ -70,9 +78,11 @@ class PaymentQrGenerator:
             "nonce": self.b64(nonce),
             "ciphertext": self.b64(ciphertext),
         }
+
         blob = self.b64(json.dumps(
             envelope, sort_keys=True, separators=(",", ":")
         ).encode())
+
         (self.client_directory / "qr_blob.txt").write_text(blob, encoding="utf-8")
         qrcode.make(blob).save(self.client_directory / "payment_qr.png")
         return blob
