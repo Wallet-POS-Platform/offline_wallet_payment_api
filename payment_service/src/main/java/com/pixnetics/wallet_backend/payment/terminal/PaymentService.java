@@ -59,37 +59,21 @@ public class PaymentService {
         Terminal terminal = terminalRepository.findById(terminalId)
                 .orElseThrow(() -> new TerminalNotFoundException(terminalId));
 
+        Wallet toWallet = terminal.getWallet();
+
         if (payload.qrTimestamp().plusSeconds(30).isBefore(Instant.now())) {
-            log.warn("Client generated payment authorization token has been expired!");
-            return transactionService.performFailed(
-                    fromWallet,
-                    terminal.getWallet(),
-                    request.orderAmount(),
-                    request.vatRate(),
-                    "Payment Token Expired"
-            );
+            log.warn("Payment declined: QR authorization token has expired");
+            return failPayment(fromWallet, toWallet, request, "QR authorization token expired");
         }
 
         if (payload.maxAmount().compareTo(request.orderAmount()) < 0) {
-            log.warn("Order amount is exceed Client configured max amount");
-            return transactionService.performFailed(
-                    fromWallet,
-                    terminal.getWallet(),
-                    request.orderAmount(),
-                    request.vatRate(),
-                    "Order Amount is Exceed"
-            );
+            log.warn("Payment declined: Requested amount exceeds QR authorization limit");
+            return failPayment(fromWallet, toWallet, request, "Amount exceeds authorized limit");
         }
 
         if (!fromWallet.getCurrency().equals(terminal.getWallet().getCurrency())) {
-            log.warn("Different Currency Wallets. Not supported");
-            return transactionService.performFailed(
-                    fromWallet,
-                    terminal.getWallet(),
-                    request.orderAmount(),
-                    request.vatRate(),
-                    "Currencies are different"
-            );
+            log.warn("Payment declined: Currency mismatch between payer and merchant wallets");
+            return failPayment(fromWallet, toWallet, request, "Currency mismatch");
         }
 
         log.info("Payment Transaction Processed Successfully!");
@@ -168,5 +152,15 @@ public class PaymentService {
         verifier.update(payload);
 
         return verifier.verify(signature);
+    }
+
+    private TransactionResponse failPayment(Wallet fromWallet, Wallet toWallet, PaymentRequest request, String reason) {
+        return transactionService.performFailed(
+                fromWallet,
+                toWallet,
+                request.orderAmount(),
+                request.vatRate(),
+                reason
+        );
     }
 }

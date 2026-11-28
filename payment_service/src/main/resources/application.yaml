@@ -1,18 +1,33 @@
 server:
   address: 0.0.0.0
   port: 8080
+#  port: 8443
+#  ssl:
+#    enabled: true
+#    client-auth: need
+#
+#    key-store: file:./certs/backend.p12
+#    key-store-password: ${KEYSTORE_PASSWORD}
+#    key-store-type: PKCS12
+#
+#    trust-store: file:./certs/terminal-ca-truststore.p12
+#    trust-store-password: ${TRUSTSTORE_PASSWORD}
+#    trust-store-type: PKCS12
 
 spring:
   flyway:
-    enabled: true
+    enabled: false
 
   application:
     name: wallet_backend
 
   datasource:
-    url: "jdbc:postgresql://db:26257/main_database?currentSchema=payment_service"
+    url: "jdbc:postgresql://localhost:26257/main_database?currentSchema=payment_service"
     username: admin
     password: apple123
+    hikari:
+      #connections = ((core_count * 2) + effective_spindle_count)
+      maximum-pool-size: 12 #6-core database, data in memory: (6 * 2) + 0 = 12
 
   jpa:
     hibernate:
@@ -43,3 +58,21 @@ springdoc:
 
 scalar:
   path: /doc
+
+payment:
+  crypto:
+    key-encryption:
+      algorithm: RSA-OAEP-256
+      private-key: classpath:keys/backend-qr-private.pem
+      key-id: qr-key-1
+    payload-encryption:
+      algorithm: AES/GCM/NoPadding
+      key-size: 256
+      nonce-size: 12
+      tag-size: 128
+    signature:
+      algorithm: RSASSA-PSS
+      hash: SHA-256
+      mgf: MGF1
+      mgf-hash: SHA-256
+      salt-length: 222

@@ -35,4 +35,4 @@ EXPOSE 8080
 RUN addgroup -S spring && adduser -S spring -G spring
 USER spring
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", "-jar", "app.jar"]

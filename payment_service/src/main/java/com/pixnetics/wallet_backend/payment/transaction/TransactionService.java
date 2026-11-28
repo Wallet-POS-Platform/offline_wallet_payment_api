@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,7 +65,8 @@ public class TransactionService {
 
         if (debitWallet.getBalance().compareTo(amount) < 0) {
             log.error("Insufficient funds in wallet: {}, balance: {}, requiredAmount: {}", debitWallet.getId(), debitWallet.getBalance(), amount);
-            throw new InsufficientFundsException(debitWallet.getId());
+            status = TransactionStatus.FAILED;
+            message = "Insufficient funds in debitor wallet";
         }
 
         // Create transaction.
@@ -108,11 +110,15 @@ public class TransactionService {
 
     private Ledger createLedgerEntry(Transaction transaction, Wallet wallet, BigDecimal amount, BigDecimal vatRate) {
 
+        BigDecimal vat = amount
+                .multiply(vatRate)
+                .divide(BigDecimal.ONE.add(vatRate), 2, RoundingMode.HALF_UP);
+
         Ledger ledger = new Ledger();
         ledger.setTransaction(transaction);
         ledger.setWallet(wallet);
         ledger.setAmount(amount);
-        ledger.setVat(BigDecimal.ZERO);
+        ledger.setVat(vat);
         ledger.setVatRate(vatRate);
         ledger.setCurrency(wallet.getCurrency());
 

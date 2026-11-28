@@ -19,8 +19,8 @@ public record PaymentRequest(
 
         @NotNull
         @DecimalMin("0.00")
-        @DecimalMax("100.00")
-        @Digits(integer = 3, fraction = 2)
+        @DecimalMax("1.00")
+        @Digits(integer = 1, fraction = 2)
         BigDecimal vatRate,
 
         @NotNull
