@@ -36,17 +36,22 @@ public class TransactionService {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public TransactionResponse performTopup(Wallet debitWallet, Wallet creditWallet, BigDecimal amount){
-        return doTransaction(debitWallet, creditWallet, amount, BigDecimal.ZERO, TransactionType.TOPUP, TransactionStatus.SUCCESS);
+        return doTransaction(debitWallet, creditWallet, amount, BigDecimal.ZERO, TransactionType.TOPUP, TransactionStatus.SUCCESS, null);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public TransactionResponse performWithdraw(Wallet debitWallet, Wallet creditWallet, BigDecimal amount){
-        return doTransaction(debitWallet, creditWallet, amount, BigDecimal.ZERO, TransactionType.WITHDRAW, TransactionStatus.SUCCESS);
+        return doTransaction(debitWallet, creditWallet, amount, BigDecimal.ZERO, TransactionType.WITHDRAW, TransactionStatus.SUCCESS, null);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public TransactionResponse performPurchase(Wallet debitWallet, Wallet creditWallet, BigDecimal amount, BigDecimal vatRate){
-        return doTransaction(debitWallet, creditWallet, amount, vatRate, TransactionType.PURCHASE, TransactionStatus.FAILED);
+        return doTransaction(debitWallet, creditWallet, amount, vatRate, TransactionType.PURCHASE, TransactionStatus.SUCCESS, null);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public TransactionResponse performFailed(Wallet debitWallet, Wallet creditWallet, BigDecimal amount, BigDecimal vatRate, String message){
+        return doTransaction(debitWallet, creditWallet, amount, vatRate, TransactionType.PURCHASE, TransactionStatus.FAILED, message);
     }
 
     private TransactionResponse doTransaction(Wallet debitWallet,
@@ -54,15 +59,13 @@ public class TransactionService {
                                               BigDecimal amount,
                                               BigDecimal vatRate,
                                               TransactionType type,
-                                              TransactionStatus status) {
+                                              TransactionStatus status,
+                                              String message) {
 
         if (debitWallet.getBalance().compareTo(amount) < 0) {
             log.error("Insufficient funds in wallet: {}, balance: {}, requiredAmount: {}", debitWallet.getId(), debitWallet.getBalance(), amount);
             throw new InsufficientFundsException(debitWallet.getId());
         }
-
-        debitWallet.setBalance(debitWallet.getBalance().subtract(amount));
-        creditWallet.setBalance(creditWallet.getBalance().add(amount));
 
         // Create transaction.
         Transaction transaction = new Transaction();
@@ -73,6 +76,7 @@ public class TransactionService {
         transaction.setAmount(amount);
         transaction.setCurrency(debitWallet.getCurrency());
         transaction.setVatRate(vatRate);
+        transaction.setFailureReason(message);
 
         transaction = transactionRepository.saveAndFlush(transaction);
 
@@ -98,7 +102,7 @@ public class TransactionService {
                 transaction.getStatus(),
                 transaction.getAmount(),
                 transaction.getCurrency(),
-                "Successfully Completed"
+                transaction.getFailureReason()
         );
     }
 
@@ -111,6 +115,9 @@ public class TransactionService {
         ledger.setVat(BigDecimal.ZERO);
         ledger.setVatRate(vatRate);
         ledger.setCurrency(wallet.getCurrency());
+
+        //Update the wallet balance
+        wallet.setBalance(wallet.getBalance().add(amount));
 
         return ledger;
     }
