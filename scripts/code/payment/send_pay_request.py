@@ -58,8 +58,13 @@ class PaymentRequestSender:
                 self.merchant_username,
                 self.merchant_password,
             ),
-            timeout=20,
+            timeout=60,
         )
+
+        if not response.ok:
+            print(f"HTTP Status: {response.status_code}")
+            print("Response body:")
+            print(response.text)
 
         response.raise_for_status()
 

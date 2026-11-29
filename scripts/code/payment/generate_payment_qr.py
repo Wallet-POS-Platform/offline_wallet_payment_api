@@ -1,5 +1,4 @@
 import base64
-import json
 import secrets
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,12 +39,12 @@ class PaymentQrGenerator:
         # Return the RFC 8785 canonical JSON of obj as UTF-8 bytes
         payload_bytes = jcs.canonicalize(payload)
         print(payload_bytes)
-        
+
         signature = client_private_key.sign(
             payload_bytes,
             padding.PSS(
                 mgf=padding.MGF1(hashes.SHA256()),
-                salt_length=padding.PSS.MAX_LENGTH,
+                salt_length=32,
             ),
             hashes.SHA256(),
         )
@@ -68,13 +67,9 @@ class PaymentQrGenerator:
             ),
         )
 
-        print(aes_key)
-        print(self.b64(aes_key))
-        print(self.b64(encrypted_key))
-
         envelope = jcs.canonicalize({
             "kid": self.key_id,
-            "alg": "RSA-OAEP-256+A256GCM",
+            "alg": "RSA-OAEP-256+A256GCM+PS256",
             "encryptedKey": self.b64(encrypted_key),
             "nonce": self.b64(nonce),
             "ciphertext": self.b64(ciphertext),

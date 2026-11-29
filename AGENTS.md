@@ -41,7 +41,7 @@ Each fact has one home. Link to it. Do not copy it.
 ## Tech stack
 
 - Java and Spring Boot. Build tool is Maven.
-- PostgreSQL 18 with Flyway migrations. Redis for nonces. RabbitMQ for messages between services.
+- PostgreSQL 18 with Flyway migrations. Redis for nonces. RabbitMQ for messages between payment service and provider service.
 - Docker for local development and deployment. Prometheus and Grafana for metrics.
 - Tests use JUnit 5 and Testcontainers.
 
