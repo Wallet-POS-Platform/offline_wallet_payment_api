@@ -60,19 +60,21 @@ scalar:
   path: /doc
 
 payment:
+  token:
+    expiry-time: 30
   crypto:
     key-encryption:
-      algorithm: RSA-OAEP-256
+      algorithm: RSA-OAEP-256 # RSA/ECB/OAEPPadding
       private-key: classpath:keys/backend-qr-private.pem
-      key-id: qr-key-1
+      key-id: qr-2026-11
     payload-encryption:
-      algorithm: AES/GCM/NoPadding
+      algorithm: A256GCM # AES/GCM/NoPadding
       key-size: 256
       nonce-size: 12
       tag-size: 128
     signature:
-      algorithm: RSASSA-PSS
+      algorithm: PS256 # RSASSA-PSS
       hash: SHA-256
       mgf: MGF1
       mgf-hash: SHA-256
-      salt-length: 222
+      salt-length: 32

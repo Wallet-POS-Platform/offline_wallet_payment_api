@@ -1,5 +1,6 @@
 package com.pixnetics.wallet_backend.common;
 
+import com.pixnetics.wallet_backend.payment.terminal.exception.InvalidPaymentRequestException;
 import com.pixnetics.wallet_backend.payment.user.exception.UserNotFoundException;
 import com.pixnetics.wallet_backend.payment.client.exception.PublicKeyAlreadyRegisteredException;
 import com.pixnetics.wallet_backend.payment.merchant.exception.MerchantNotFoundException;
@@ -103,6 +104,16 @@ public class GlobalExceptionHandler {
                 e.getMessage()
         );
     }
+
+    @ExceptionHandler(InvalidPaymentRequestException.class)
+    public ProblemDetail handleException(InvalidPaymentRequestException e) {
+        log.warn("Invalid Token", e);
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Payment Request"
+        );
+    }
+
     // --------------------- In Built Exceptions -----------------------//
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleException(HttpMessageNotReadableException e) {

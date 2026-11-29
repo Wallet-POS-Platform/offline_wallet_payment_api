@@ -48,7 +48,7 @@ public class Transaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "terminal_id", referencedColumnName = "id")
-    private Terminal terminalId;
+    private Terminal terminal;
 
     @Column(name = "amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
